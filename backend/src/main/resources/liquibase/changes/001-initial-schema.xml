@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+
+    <!-- Create Tender Table -->
+    <changeSet id="1-create-tender-table" author="TenderTrack">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="tender"/>
+            </not>
+        </preConditions>
+        <createTable tableName="tender">
+            <column name="id" type="BIGSERIAL">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="tender_number" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="title" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="category" type="VARCHAR(100)"/>
+            <column name="created_date" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="closing_date" type="TIMESTAMP"/>
+            <column name="status" type="VARCHAR(50)" defaultValue="OPEN"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Create Tender Item Table -->
+    <changeSet id="2-create-tender-item-table" author="TenderTrack">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="tender_item"/>
+            </not>
+        </preConditions>
+        <createTable tableName="tender_item">
+            <column name="id" type="BIGSERIAL">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="tender_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="item_code" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="item_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="unit" type="VARCHAR(50)"/>
+            <column name="quantity" type="NUMERIC(15,2)"/>
+            <column name="rate" type="NUMERIC(15,2)"/>
+            <column name="total_amount" type="NUMERIC(15,2)"/>
+            <column name="specification" type="TEXT"/>
+            <column name="category" type="VARCHAR(100)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Add Foreign Key Constraint -->
+    <changeSet id="3-add-foreign-key-tender-item" author="TenderTrack">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="tender_item"/>
+            <tableExists tableName="tender"/>
+            <not>
+                <foreignKeyConstraintExists foreignKeyName="fk_tender_item_tender"/>
+            </not>
+        </preConditions>
+        <addForeignKeyConstraint
+                baseColumnNames="tender_id"
+                baseTableName="tender_item"
+                constraintName="fk_tender_item_tender"
+                referencedColumnNames="id"
+                referencedTableName="tender"
+                onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- Create Indexes -->
+    <changeSet id="4-create-indexes" author="TenderTrack">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="tender"/>
+            <tableExists tableName="tender_item"/>
+        </preConditions>
+        <createIndex indexName="idx_tender_number" tableName="tender">
+            <column name="tender_number"/>
+        </createIndex>
+        <createIndex indexName="idx_tender_status" tableName="tender">
+            <column name="status"/>
+        </createIndex>
+        <createIndex indexName="idx_tender_category" tableName="tender">
+            <column name="category"/>
+        </createIndex>
+        <createIndex indexName="idx_tender_item_code" tableName="tender_item">
+            <column name="item_code"/>
+        </createIndex>
+        <createIndex indexName="idx_tender_item_category" tableName="tender_item">
+            <column name="category"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
+
